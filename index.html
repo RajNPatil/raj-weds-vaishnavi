@@ -821,7 +821,7 @@ send.addEventListener("click", async e => {
   /* The form makes the arrival date required, and refuses a reply without one. "Not sure yet" and a decline have no date,
      so they carry the wedding day as a stand-in and say so in the message column. Set GFORM_DATE_OPTIONAL to true once
      "Date of arrival" is no longer required in the form; they then send no date at all. */
-  const known = yes && arrive && arrive !== "unsure", GFORM_DATE_OPTIONAL = false;
+  const known = yes && arrive && arrive !== "unsure", GFORM_DATE_OPTIONAL = true;
   if (known) f.append(GFORM.arrive, arrive); else if (!GFORM_DATE_OPTIONAL) f.append(GFORM.arrive, INVITE.weddingDate.slice(0, 10));
   f.append(GFORM.msg, (known ? "" : yes ? "[Arrival: not sure yet] " : "[Declined, no arrival date] ") + msg);
   send.textContent = "Sending..."; hint.textContent = "";
