@@ -799,7 +799,7 @@ if (!INVITE.dress) $("#dress").hidden = true; else $("#swatches").innerHTML = IN
 
 /* RSVP: the answers go straight into the hosts' Google Form ("Raj & Vaishnavi – RSVP"), whose replies fill a Google Sheet.
    The guest stays on the invitation and sees a thank-you; Google is never shown. Each answer is sent as the form expects it:
-   guests as one of its options (1-4, 5+), side as Bride / Groom, attending as Yes / No, arrival as a calendar date. */
+   guests as one of its options (1-4, "5 or more"), side as Bride / Groom, attending as Yes / No, arrival as a calendar date. */
 const GFORM = { url: "https://docs.google.com/forms/d/e/1FAIpQLSd6BXk0riGpbZ7o0sfcDH4cfic8qcGSaTy4O4SprGa0vXw6JQ/formResponse",
   name: "entry.359236972", guests: "entry.1764503851", side: "entry.874398741", attend: "entry.2007455666", arrive: "entry.962599289", msg: "entry.418713833" };
 const send = $("#rSend"), hint = $("#rsvpHint");
@@ -816,7 +816,7 @@ send.addEventListener("click", async e => {
   if (!side) { hint.textContent = "Please choose the groom's side or the bride's side."; return; }
   if (yes && !arrive) { hint.textContent = "Please choose your date of arrival."; $("#rArrive").focus(); return; }
   const n = $("#rCount").selectedIndex, f = new URLSearchParams();
-  f.append(GFORM.name, name); f.append(GFORM.guests, n >= 4 ? "5+" : String(n + 1));
+  f.append(GFORM.name, name); f.append(GFORM.guests, n >= 4 ? "5 or more" : String(n + 1));
   f.append(GFORM.side, /bride/i.test(side) ? "Bride" : "Groom"); f.append(GFORM.attend, yes ? "Yes" : "No");
   /* The form makes the arrival date required, and refuses a reply without one. "Not sure yet" and a decline have no date,
      so they carry the wedding day as a stand-in and say so in the message column. Set GFORM_DATE_OPTIONAL to true once
