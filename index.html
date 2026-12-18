@@ -453,7 +453,7 @@ const INVITE = {
         <input type="radio" name="att" id="rNo"><label for="rNo">Decline</label></div></fieldset>
       <label for="rMsg">Your message</label>
       <textarea id="rMsg" rows="3" placeholder="Write your wishes..."></textarea>
-      <a class="btn" id="rSend" target="_blank" rel="noopener" href="#rsvp">Send message</a>
+      <a class="btn" id="rSend" href="#rsvp" role="button">Send RSVP</a>
       <p id="rsvpHint" role="status"></p>
     </form>
   </div>
@@ -797,24 +797,41 @@ tick(); setInterval(tick, 1000);
 $("#programList").innerHTML = INVITE.program.map(d => `<div class="pdate">${esc(d.date.toUpperCase())}</div>` + d.events.map(e => `<div class="row"><time>${esc(e.time)}</time><div><h3>${esc(e.name)}</h3><p>${esc(e.note)}</p></div></div>`).join("")).join("");
 if (!INVITE.dress) $("#dress").hidden = true; else $("#swatches").innerHTML = INVITE.dress.colours.map(c => `<i style="background:${esc(c)}"></i>`).join("");
 
-/* RSVP: builds a WhatsApp message; nothing is sent until the guest presses send in WhatsApp */
+/* RSVP: the answers go straight into the hosts' Google Form ("Raj & Vaishnavi – RSVP"), whose replies fill a Google Sheet.
+   The guest stays on the invitation and sees a thank-you; Google is never shown. Each answer is sent as the form expects it:
+   guests as one of its options (1-4, 5+), side as Bride / Groom, attending as Yes / No, arrival as a calendar date. */
+const GFORM = { url: "https://docs.google.com/forms/d/e/1FAIpQLSd6BXk0riGpbZ7o0sfcDH4cfic8qcGSaTy4O4SprGa0vXw6JQ/formResponse",
+  name: "entry.359236972", guests: "entry.1764503851", side: "entry.874398741", attend: "entry.2007455666", arrive: "entry.962599289", msg: "entry.418713833" };
 const send = $("#rSend"), hint = $("#rsvpHint");
+const MON = { Jan: "01", Feb: "02", Mar: "03", Apr: "04", May: "05", Jun: "06", Jul: "07", Aug: "08", Sep: "09", Oct: "10", Nov: "11", Dec: "12" };
+const isoDay = s => { const m = /([A-Z][a-z]{2})\w* (\d{1,2}), (\d{4})/.exec(s); return m ? `${m[3]}-${MON[m[1]]}-${("0" + m[2]).slice(-2)}` : ""; };
 /* arrival choices come from the programme: each day with its first event, plus "not sure" */
-$("#rArrive").innerHTML = `<option value="">Select a date</option>` + INVITE.program.map(d => `<option>${esc(d.date.replace(/, \d{4}$/, ""))} (${esc(d.events[0].name)})</option>`).join("") + `<option>Not sure yet</option>`;
-function rsvpLink() {
+$("#rArrive").innerHTML = `<option value="">Select a date</option>` + INVITE.program.map(d => `<option value="${isoDay(d.date)}">${esc(d.date.replace(/, \d{4}$/, ""))} (${esc(d.events[0].name)})</option>`).join("") + `<option value="unsure">Not sure yet</option>`;
+let sent = false;
+send.addEventListener("click", async e => {
+  e.preventDefault(); if (sent) return;
   const name = $("#rName").value.trim(), yes = $("#rYes").checked, msg = $("#rMsg").value.trim();
   const side = ($('input[name="side"]:checked') || {}).value, arrive = $("#rArrive").value;
-  const text = `RSVP for ${INVITE.groom} & ${INVITE.bride}'s wedding\nName: ${name}${side ? "\nFrom: " + side : ""}\nGuests: ${$("#rCount").value}\nAttending: ${yes ? "Yes" : "No"}${yes && arrive ? "\nArriving: " + arrive : ""}${msg ? "\nMessage: " + msg : ""}`;
-  send.href = `https://wa.me/${INVITE.rsvpWhatsApp}?text=${encodeURIComponent(text)}`;
-  return name;
-}
-$("#rsvpForm").addEventListener("input", rsvpLink);
-$("#rsvpForm").addEventListener("submit", e => e.preventDefault());
-send.addEventListener("click", e => {
-  if (!rsvpLink()) { e.preventDefault(); hint.textContent = "Please add your name first."; $("#rName").focus(); }
-  else hint.textContent = "WhatsApp opens with your reply ready. Press send there to confirm.";
+  if (!name) { hint.textContent = "Please add your name first."; $("#rName").focus(); return; }
+  if (!side) { hint.textContent = "Please choose the groom's side or the bride's side."; return; }
+  if (yes && !arrive) { hint.textContent = "Please choose your date of arrival."; $("#rArrive").focus(); return; }
+  const n = $("#rCount").selectedIndex, f = new URLSearchParams();
+  f.append(GFORM.name, name); f.append(GFORM.guests, n >= 4 ? "5+" : String(n + 1));
+  f.append(GFORM.side, /bride/i.test(side) ? "Bride" : "Groom"); f.append(GFORM.attend, yes ? "Yes" : "No");
+  /* The form makes the arrival date required, and refuses a reply without one. "Not sure yet" and a decline have no date,
+     so they carry the wedding day as a stand-in and say so in the message column. Set GFORM_DATE_OPTIONAL to true once
+     "Date of arrival" is no longer required in the form; they then send no date at all. */
+  const known = yes && arrive && arrive !== "unsure", GFORM_DATE_OPTIONAL = false;
+  if (known) f.append(GFORM.arrive, arrive); else if (!GFORM_DATE_OPTIONAL) f.append(GFORM.arrive, INVITE.weddingDate.slice(0, 10));
+  f.append(GFORM.msg, (known ? "" : yes ? "[Arrival: not sure yet] " : "[Declined, no arrival date] ") + msg);
+  send.textContent = "Sending..."; hint.textContent = "";
+  try {
+    await fetch(GFORM.url, { method: "POST", mode: "no-cors", body: f });
+    sent = true; send.textContent = "Sent \u2713"; send.setAttribute("aria-disabled", "true");
+    hint.textContent = yes ? "Thank you! Your reply has been recorded. We can't wait to see you." : "Thank you for letting us know. Your reply has been recorded.";
+  } catch (err) { send.textContent = "Send RSVP"; hint.textContent = "Couldn't send. Please check your internet connection and try again."; }
 });
-rsvpLink();
+$("#rsvpForm").addEventListener("submit", e => e.preventDefault());
 
 /* reveal on scroll */
 const io = new IntersectionObserver(es => es.forEach(e => e.isIntersecting && e.target.classList.add("in")), { threshold: .12 });
