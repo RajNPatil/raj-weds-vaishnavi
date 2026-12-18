@@ -441,15 +441,15 @@ const INVITE = {
     <form id="rsvpForm" novalidate>
       <label for="rName">Your name</label>
       <input type="text" id="rName" placeholder="Full name" autocomplete="name">
-      <label for="rCount">Number of guests</label>
-      <select id="rCount"><option>1 guest</option><option>2 guests</option><option>3 guests</option><option>4 guests</option><option>5 or more</option></select>
       <fieldset><legend>You are from</legend>
         <div class="seg"><input type="radio" name="side" id="rGroom" value="Groom's side"><label for="rGroom">Groom's side</label>
         <input type="radio" name="side" id="rBride" value="Bride's side"><label for="rBride">Bride's side</label></div></fieldset>
       <fieldset><legend>Will you attend?</legend>
         <div class="seg"><input type="radio" name="att" id="rYes" checked><label for="rYes">Accept</label>
         <input type="radio" name="att" id="rNo"><label for="rNo">Decline</label></div></fieldset>
-      <div id="rArriveBox"><label for="rArrive">Date of arrival</label>
+      <div id="rArriveBox"><label for="rCount">Number of guests</label>
+      <select id="rCount"><option>1 guest</option><option>2 guests</option><option>3 guests</option><option>4 guests</option><option>5 or more</option></select>
+      <label for="rArrive">Date of arrival</label>
       <select id="rArrive"></select></div>
       <label for="rMsg">Your message</label>
       <textarea id="rMsg" rows="3" placeholder="Write your wishes..."></textarea>
@@ -816,7 +816,7 @@ send.addEventListener("click", async e => {
   if (!side) { hint.textContent = "Please choose the groom's side or the bride's side."; return; }
   if (yes && !arrive) { hint.textContent = "Please choose your date of arrival."; $("#rArrive").focus(); return; }
   const n = $("#rCount").selectedIndex, f = new URLSearchParams();
-  f.append(GFORM.name, name); f.append(GFORM.guests, n >= 4 ? "5 or more" : String(n + 1));
+  f.append(GFORM.name, name); if (yes) f.append(GFORM.guests, n >= 4 ? "5 or more" : String(n + 1));   // guest count only for those coming
   f.append(GFORM.side, /bride/i.test(side) ? "Bride" : "Groom"); f.append(GFORM.attend, yes ? "Yes" : "No");
   /* The form makes the arrival date required, and refuses a reply without one. "Not sure yet" and a decline have no date,
      so they carry the wedding day as a stand-in and say so in the message column. Set GFORM_DATE_OPTIONAL to true once
@@ -832,7 +832,7 @@ send.addEventListener("click", async e => {
   } catch (err) { send.textContent = "Send RSVP"; hint.textContent = "Couldn't send. Please check your internet connection and try again."; }
 });
 $("#rsvpForm").addEventListener("submit", e => e.preventDefault());
-/* the arrival date is asked only of guests who accept */
+/* the number of guests and the arrival date are asked only of guests who accept */
 const arriveBox = $("#rArriveBox"), showArrive = () => { arriveBox.hidden = !$("#rYes").checked; };
 $("#rYes").addEventListener("change", showArrive); $("#rNo").addEventListener("change", showArrive); showArrive();
 
