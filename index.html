@@ -131,9 +131,9 @@ h2.script{font-size:2.5rem;margin:0;color:var(--forest-d);line-height:1.15;text-
 /* the side vines start a little below the corner bouquets, with a clear gap, and fade in */
 #body:before{content:"";position:absolute;z-index:0;left:0;right:0;top:calc(min(100vw,480px)*.46 + 44px);bottom:0;background:url(vines.jpg) center top/100% auto repeat-y;-webkit-mask-image:linear-gradient(transparent,#000 54px);mask-image:linear-gradient(transparent,#000 54px);pointer-events:none}
 #body>*{position:relative;z-index:1}
-/* corner bouquets: one transparent picture (corner.png), the right one mirrored; nothing touches its edges */
-.bouquet{display:flex;justify-content:space-between;padding:10px 8px 0;margin-bottom:-34%;pointer-events:none}
-.bouquet img{width:46%;height:auto;display:block}
+/* corner bouquets: the original bouquet with its cut leaves completed and background removed (bouquet.png), right one mirrored */
+.bouquet{display:flex;justify-content:space-between;padding:10px 8px 0;margin-bottom:-36%;pointer-events:none}
+.bouquet img{width:44%;height:auto;display:block}
 .bouquet img+img{transform:scaleX(-1)}
 section{padding:54px 14% 50px;text-align:center;position:relative}
 .wave{display:block;width:56%;margin:0 auto;height:10px;opacity:.55}
@@ -330,7 +330,7 @@ const INVITE = {
 </header>
 
 <div id="body">
-<div class="bouquet" aria-hidden="true"><img src="corner.png" alt=""><img src="corner.png" alt=""></div>
+<div class="bouquet" aria-hidden="true"><img src="bouquet.png" alt=""><img src="bouquet.png" alt=""></div>
 
 <!-- ============ WELCOME ============ -->
 <section class="welcome">
