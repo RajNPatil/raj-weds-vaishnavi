@@ -446,11 +446,11 @@ const INVITE = {
       <fieldset><legend>You are from</legend>
         <div class="seg"><input type="radio" name="side" id="rGroom" value="Groom's side"><label for="rGroom">Groom's side</label>
         <input type="radio" name="side" id="rBride" value="Bride's side"><label for="rBride">Bride's side</label></div></fieldset>
-      <label for="rArrive">Date of arrival</label>
-      <select id="rArrive"></select>
       <fieldset><legend>Will you attend?</legend>
         <div class="seg"><input type="radio" name="att" id="rYes" checked><label for="rYes">Accept</label>
         <input type="radio" name="att" id="rNo"><label for="rNo">Decline</label></div></fieldset>
+      <div id="rArriveBox"><label for="rArrive">Date of arrival</label>
+      <select id="rArrive"></select></div>
       <label for="rMsg">Your message</label>
       <textarea id="rMsg" rows="3" placeholder="Write your wishes..."></textarea>
       <a class="btn" id="rSend" href="#rsvp" role="button">Send RSVP</a>
@@ -832,6 +832,9 @@ send.addEventListener("click", async e => {
   } catch (err) { send.textContent = "Send RSVP"; hint.textContent = "Couldn't send. Please check your internet connection and try again."; }
 });
 $("#rsvpForm").addEventListener("submit", e => e.preventDefault());
+/* the arrival date is asked only of guests who accept */
+const arriveBox = $("#rArriveBox"), showArrive = () => { arriveBox.hidden = !$("#rYes").checked; };
+$("#rYes").addEventListener("change", showArrive); $("#rNo").addEventListener("change", showArrive); showArrive();
 
 /* reveal on scroll */
 const io = new IntersectionObserver(es => es.forEach(e => e.isIntersecting && e.target.classList.add("in")), { threshold: .12 });
